@@ -83,6 +83,7 @@ function CamposIngreso({ clientes }: { clientes: Persona[] }) {
         Forma de pago
         <select className={claseCampo} name="formaPago" required>
           <option value="EFECTIVO">Efectivo</option>
+          <option value="TARJETA">Tarjeta</option>
           <option value="TRANSFERENCIA_QR">Transferencia / QR verificada</option>
         </select>
       </label>
@@ -96,6 +97,14 @@ function CamposEgreso() {
       <label className="grid gap-1 text-sm font-medium">
         Categoría
         <EntradaTexto name="categoria" required maxLength={80} />
+      </label>
+      <label className="grid gap-1 text-sm font-medium">
+        Forma de pago
+        <select className={claseCampo} name="formaPago" required>
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="TARJETA">Tarjeta</option>
+          <option value="TRANSFERENCIA_QR">Transferencia / QR</option>
+        </select>
       </label>
       <label className="grid gap-1 text-sm font-medium">
         Proveedor
@@ -132,6 +141,7 @@ function crearDatosMovimiento(
     }
   } else {
     datos.categoria = texto(valores, 'categoria');
+    datos.formaPago = texto(valores, 'formaPago');
     const proveedor = texto(valores, 'proveedor');
     if (proveedor) {
       datos.proveedor = proveedor;

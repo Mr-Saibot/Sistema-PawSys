@@ -15,6 +15,7 @@
     "start:prod": "node dist/main",
     "preparar:base": "prisma generate",
     "sincronizar:base": "prisma db push",
+    "migrar:base": "prisma migrate deploy",
     "lint": "oxlint src/",
     "test": "jest",
     "test:watch": "jest --watch",

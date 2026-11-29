@@ -8,7 +8,7 @@ export class CreateIngresoDto {
   @IsString()
   concepto: string;
 
-  @IsIn(['EFECTIVO', 'TRANSFERENCIA_QR'])
+  @IsIn(['EFECTIVO', 'TARJETA', 'TRANSFERENCIA_QR'])
   formaPago: string;
 
   @IsString()

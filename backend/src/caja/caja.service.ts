@@ -24,24 +24,27 @@ export class CajaService {
   }
 
   async cerrar(id: number) {
-    const caja = await this.prisma.caja.findUnique({
-      where: { id },
-      include: { ingresos: true, egresos: true },
-    });
-    if (!caja) throw new NotFoundException(`Caja ${id} no encontrada`);
-    if (caja.estado === 'CERRADA') throw new BadRequestException('La caja ya está cerrada');
+    return this.prisma.$transaction(async (transaction) => {
+      const caja = await transaction.caja.findUnique({
+        where: { id },
+        include: { ingresos: true, egresos: true },
+      });
+      if (!caja) throw new NotFoundException(`Caja ${id} no encontrada`);
+      if (caja.estado === 'CERRADA') {
+        throw new BadRequestException('La caja ya está cerrada');
+      }
 
-    const totalIngresos = caja.ingresos.reduce((acc, curr) => acc + Number(curr.monto), 0);
-    const totalEgresos = caja.egresos.reduce((acc, curr) => acc + Number(curr.monto), 0);
-    const saldoFinal = Number(caja.saldoInicial) + totalIngresos - totalEgresos;
+      const resumen = this.crearResumen(caja);
+      const cajaCerrada = await transaction.caja.update({
+        where: { id },
+        data: {
+          estado: 'CERRADA',
+          saldoActual: resumen.saldoFinal,
+          fechaCierre: new Date(),
+        },
+      });
 
-    return this.prisma.caja.update({
-      where: { id },
-      data: {
-        estado: 'CERRADA',
-        saldoActual: saldoFinal,
-        fechaCierre: new Date(),
-      },
+      return { caja: cajaCerrada, resumen };
     });
   }
 
@@ -87,6 +90,41 @@ export class CajaService {
     }
 
     return this.prisma.caja.findMany({ include: { ingresos: true, egresos: true, administrador: true } });
+  }
+
+  private crearResumen(caja: {
+    saldoInicial: unknown;
+    ingresos: Array<{ monto: unknown; formaPago: string }>;
+    egresos: Array<{ monto: unknown; formaPago: string }>;
+  }) {
+    const totalIngresos = this.totalPorMonto(caja.ingresos);
+    const totalEgresos = this.totalPorMonto(caja.egresos);
+    const saldoInicial = Number(caja.saldoInicial);
+
+    return {
+      saldoInicial,
+      totalIngresos,
+      totalEgresos,
+      saldoFinal: saldoInicial + totalIngresos - totalEgresos,
+      ingresosPorFormaPago: this.totalesPorFormaPago(caja.ingresos),
+      egresosPorFormaPago: this.totalesPorFormaPago(caja.egresos),
+    };
+  }
+
+  private totalPorMonto(movimientos: Array<{ monto: unknown }>): number {
+    return movimientos.reduce((total, movimiento) => (
+      total + Number(movimiento.monto)
+    ), 0);
+  }
+
+  private totalesPorFormaPago(
+    movimientos: Array<{ monto: unknown; formaPago: string }>,
+  ): Record<string, number> {
+    return movimientos.reduce<Record<string, number>>((totales, movimiento) => {
+      const formaPago = movimiento.formaPago || 'SIN_ESPECIFICAR';
+      totales[formaPago] = (totales[formaPago] ?? 0) + Number(movimiento.monto);
+      return totales;
+    }, {});
   }
 
   private fechaActualParaguay(): string {

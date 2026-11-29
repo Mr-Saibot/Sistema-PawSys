@@ -59,6 +59,17 @@ npm run preparar:base
 
 `npm run sincronizar:base` ejecuta `prisma db push`. Úsalo solo para una base nueva o después de respaldar y revisar el cambio de esquema; no lo ejecutes a ciegas sobre una base que ya contiene datos.
 
+Para una base existente, realiza primero un respaldo y aplica las migraciones
+versionadas con:
+
+```powershell
+npm run migrar:base
+```
+
+La migración inicial incluida parte de la base que ya fue creada con `db push`;
+no elimina datos ni reinicia tablas. En una instalación nueva puede usarse
+`npm run sincronizar:base` antes de comenzar a cargar información.
+
 ## Ejecución
 
 ```powershell

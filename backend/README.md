@@ -46,6 +46,17 @@ npm run sincronizar:base
 
 `preparar:base` genera el cliente Prisma. `sincronizar:base` aplica el esquema a la base; respalda los datos y revisa el cambio antes de ejecutarlo en una base existente.
 
+Para una base existente con datos, respalda MySQL y usa las migraciones
+versionadas:
+
+```powershell
+npm run migrar:base
+```
+
+La migración actual agrega la forma de pago de los egresos y completa la
+relación entre ingresos y clientes. No uses `migrate reset` en una base con
+información real.
+
 ## Ejecución y calidad
 
 Desde `backend/`:

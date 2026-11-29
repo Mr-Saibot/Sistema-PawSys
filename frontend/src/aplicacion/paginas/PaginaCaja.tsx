@@ -395,7 +395,11 @@ interface ResumenCierre {
   egresos: number;
   saldoFinal: number;
   efectivo: number;
+  tarjeta: number;
   transferencia: number;
+  egresoEfectivo: number;
+  egresoTarjeta: number;
+  egresoTransferencia: number;
 }
 
 function crearResumenCierre(
@@ -418,10 +422,30 @@ function crearResumenCierre(
         .filter((ingreso) => ingreso.formaPago === 'EFECTIVO')
         .map((ingreso) => ingreso.monto),
     ),
+    tarjeta: sumarMontos(
+      ingresosCaja
+        .filter((ingreso) => ingreso.formaPago === 'TARJETA')
+        .map((ingreso) => ingreso.monto),
+    ),
     transferencia: sumarMontos(
       ingresosCaja
         .filter((ingreso) => ingreso.formaPago === 'TRANSFERENCIA_QR')
         .map((ingreso) => ingreso.monto),
+    ),
+    egresoEfectivo: sumarMontos(
+      egresosCaja
+        .filter((egreso) => egreso.formaPago === 'EFECTIVO')
+        .map((egreso) => egreso.monto),
+    ),
+    egresoTarjeta: sumarMontos(
+      egresosCaja
+        .filter((egreso) => egreso.formaPago === 'TARJETA')
+        .map((egreso) => egreso.monto),
+    ),
+    egresoTransferencia: sumarMontos(
+      egresosCaja
+        .filter((egreso) => egreso.formaPago === 'TRANSFERENCIA_QR')
+        .map((egreso) => egreso.monto),
     ),
   };
 }
@@ -432,8 +456,12 @@ function crearMensajeCierre(resumen: ResumenCierre): string {
     `Saldo inicial: ${formatearGuaranies(resumen.saldoInicial)}`,
     `Ingresos: ${formatearGuaranies(resumen.ingresos)}`,
     `Efectivo: ${formatearGuaranies(resumen.efectivo)}`,
+    `Tarjeta: ${formatearGuaranies(resumen.tarjeta)}`,
     `Transferencia / QR: ${formatearGuaranies(resumen.transferencia)}`,
     `Egresos: ${formatearGuaranies(resumen.egresos)}`,
+    `Egresos en efectivo: ${formatearGuaranies(resumen.egresoEfectivo)}`,
+    `Egresos con tarjeta: ${formatearGuaranies(resumen.egresoTarjeta)}`,
+    `Egresos por transferencia: ${formatearGuaranies(resumen.egresoTransferencia)}`,
     `Monto esperado en caja: ${formatearGuaranies(resumen.saldoFinal)}`,
   ].join('\n');
 }
@@ -449,7 +477,13 @@ function TarjetaResumenCierre({ resumen }: { resumen: ResumenCierre }) {
       </p>
       <p className="text-sm text-texto-suave">
         Efectivo: {formatearGuaranies(resumen.efectivo)} · Transferencias:{' '}
-        {formatearGuaranies(resumen.transferencia)}
+        {formatearGuaranies(resumen.transferencia)} Â· Tarjeta:{' '}
+        {formatearGuaranies(resumen.tarjeta)}
+      </p>
+      <p className="text-sm text-texto-suave">
+        Egresos en efectivo: {formatearGuaranies(resumen.egresoEfectivo)} Â·
+        {' '}Tarjeta: {formatearGuaranies(resumen.egresoTarjeta)} Â·
+        {' '}Transferencia: {formatearGuaranies(resumen.egresoTransferencia)}
       </p>
       <strong>Monto esperado en caja: {formatearGuaranies(resumen.saldoFinal)}</strong>
     </Tarjeta>

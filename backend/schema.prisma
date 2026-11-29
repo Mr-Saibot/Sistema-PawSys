@@ -212,6 +212,7 @@ model Egreso {
   responsable String
   concepto    String
   categoria   String
+  formaPago   String
   proveedor   String?
   cajaId      Int
   caja        Caja     @relation(fields: [cajaId], references: [id])

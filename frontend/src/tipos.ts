@@ -110,6 +110,7 @@ export interface Egreso {
   concepto: string;
   responsable: string;
   categoria: string;
+  formaPago: string;
   fecha: string;
   cajaId?: number;
 }

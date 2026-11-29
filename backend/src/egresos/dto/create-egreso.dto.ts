@@ -1,4 +1,11 @@
-import { IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 
 export class CreateEgresoDto {
   @IsNumber({ maxDecimalPlaces: 2 })
@@ -10,6 +17,9 @@ export class CreateEgresoDto {
 
   @IsString()
   categoria: string;
+
+  @IsIn(['EFECTIVO', 'TARJETA', 'TRANSFERENCIA_QR'])
+  formaPago: string;
 
   @IsInt()
   @Min(1)
