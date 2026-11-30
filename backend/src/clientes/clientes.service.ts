@@ -55,7 +55,11 @@ export class ClientesService {
   async findMyPets(usuarioId: number) {
     const cliente = await this.prisma.cliente.findUnique({
       where: { usuarioId },
-      select: { mascotas: true },
+      select: {
+        mascotas: {
+          include: { cliente: true },
+        },
+      },
     });
 
     if (!cliente) {

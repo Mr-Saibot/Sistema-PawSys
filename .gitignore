@@ -1,12 +1,49 @@
+# Dependencias y compilación
 node_modules/
 **/node_modules/
-Sistema-PawSys-backend/.env
+dist/
 **/dist/
+build/
+**/build/
 *.tsbuildinfo
+coverage/
+**/coverage/
+
+# Configuración local y secretos
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Datos generados en ejecución
+uploads/
+**/uploads/
+.temp/
+.tmp/
+*.pid
+*.seed
+
+# Herramientas y archivos locales
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+.agents/
 **/.agents/
+.claude/
 **/.claude/
+.cursor/
 **/.cursor/
+.devin/
 **/.devin/
+
+# Logs y archivos del sistema
 *.log
-GUIA-PRUEBAS-MANUALES.md
-REPORTE-ESTRUCTURA-PROYECTO.md
+logs/
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*

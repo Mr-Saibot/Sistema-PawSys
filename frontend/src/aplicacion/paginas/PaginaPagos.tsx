@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Banknote, QrCode } from 'lucide-react';
+import { Banknote, Download, QrCode } from 'lucide-react';
 import { obtenerConfiguracionPagos, obtenerUrlApiGuardada } from '../../servicios/api.js';
-import type { ConfiguracionPagos } from '../../tipos';
+import type { ConfiguracionPagos, Sesion } from '../../tipos';
 import { EncabezadoModulo } from '../componentes/EncabezadoModulo';
 import { EstadoVacio } from '../componentes/EstadoVacio';
 import { Tarjeta } from '../componentes/Tarjeta';
 import { usePanelClinica } from '../contextos/ContextoPanelClinica';
 import { formatearGuaranies } from '../utilidades/formato-clinica';
+import { descargarComprobantePago } from '../../servicios/generar-comprobante-pago';
 
 export function PaginaPagos() {
   const { datos, sesion } = usePanelClinica();
@@ -124,7 +125,21 @@ export function PaginaPagos() {
                       {' · '}{textoFormaPago(ingreso.formaPago)}
                     </p>
                   </div>
-                  <strong>{formatearGuaranies(ingreso.monto)}</strong>
+                  <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
+                    <strong>{formatearGuaranies(ingreso.monto)}</strong>
+                    <button
+                      className="inline-flex items-center gap-1 text-sm text-primario-oscuro
+                        underline-offset-2 hover:underline"
+                      onClick={() => descargarComprobantePago(
+                        ingreso,
+                        nombreCliente(sesion),
+                      )}
+                      type="button"
+                    >
+                      <Download size={15} />
+                      Descargar comprobante
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -151,7 +166,18 @@ function textoFormaPago(formaPago: string): string {
   if (formaPago === 'TRANSFERENCIA_QR') {
     return 'Transferencia / QR';
   }
+  if (formaPago === 'TARJETA') {
+    return 'Tarjeta';
+  }
   return 'Efectivo';
+}
+
+function nombreCliente(sesion: Sesion): string {
+  const cliente = sesion.usuario.cliente;
+  if (!cliente) {
+    return sesion.usuario.correo;
+  }
+  return `${cliente.nombre} ${cliente.apellido}`;
 }
 
 function construirUrlQr(url?: string): string {
